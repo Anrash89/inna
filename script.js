@@ -153,3 +153,27 @@ const tour=[
     });
   }
 })();
+
+// Small stage spotlights: slow, unsynchronised pulses, never full-screen strobing.
+(() => {
+  const layouts = {
+    'hero-flares': [
+      [10,13,28,12,-2],[25,7,24,16,-10],[49,19,36,17,-4],
+      [68,11,28,15,-8],[82,25,40,19,-13],[92,47,24,14,-4],
+      [9,56,30,18,-12],[31,82,28,16,-6],[59,88,36,21,-15],
+      [90,78,32,18,-9],[76,93,26,17,-2],[6,89,22,15,-12]
+    ],
+    'artist-flares': [[3,21,24,18,-6],[95,12,30,17,-10],[95,79,24,20,-7],[2,88,28,19,-15]],
+    'contact-flares': [[5,25,28,18,-7],[86,18,34,19,-4],[95,68,24,16,-10],[21,91,24,22,-11]]
+  };
+  Object.entries(layouts).forEach(([name,items]) => {
+    const field = document.querySelector('.'+name);
+    if(!field) return;
+    items.forEach(([x,y,size,period,delay],n)=>{
+      const el=document.createElement('span');
+      el.className='stage-flare';
+      el.style.cssText='--fx:'+x+'%;--fy:'+y+'%;--flare-size:'+size+'px;--flare-time:'+period+'s;--flare-delay:'+delay+'s;--flare-angle:'+(n%2?7:-9)+'deg';
+      field.append(el);
+    });
+  });
+})();
