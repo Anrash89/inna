@@ -127,3 +127,29 @@ const tour=[
   list.querySelectorAll('.tour-item').forEach(item=>rowObserver.observe(item));
   addEventListener('focusin',e=>{const el=e.target.closest('.reveal,.reveal-image,.reveal-heading,.tour-item');if(el){el.classList.add('in');if(el.classList.contains('tour-item'))rowObserver?.unobserve(el)}});
 })();
+
+// A small, deterministic field of drifting gold dust. No images or effects on the portrait.
+(() => {
+  const layouts = {
+    'hero-dust': [[8,18,2,13,-2],[18,10,3,18,-7],[28,22,1,16,-4],[42,12,2,20,-12],[65,18,3,15,-9],[87,9,2,21,-4],[91,31,2,17,-12],[96,50,1,22,-9],[69,82,2,20,-6],[43,86,3,17,-1],[16,85,2,19,-13],[92,92,3,24,-15],[52,6,2,23,-14],[76,26,2,20,-7],[7,36,1,18,-5],[97,70,2,22,-11],[34,77,2,19,-8],[82,86,2,25,-17]],
+    'artist-dust': [[3,11,2,22,-4],[96,13,2,16,-9],[93,46,3,21,-10],[3,80,2,18,-6],[88,90,1,21,-3]],
+    'media-dust': [[2,11,2,19,-4],[94,12,3,21,-8],[96,40,1,25,-12],[4,88,2,20,-15]],
+    'contact-dust': [[4,15,2,18,-7],[28,9,2,23,-12],[84,14,2,18,-2],[94,29,3,21,-8],[90,77,2,19,-6],[19,90,2,22,-10]],
+  };
+  for (const [name, points] of Object.entries(layouts)) {
+    const field = document.querySelector('.'+name);
+    if (!field) continue;
+    points.forEach(([x,y,size,duration,delay],i) => {
+      const spark = document.createElement('span');
+      spark.className = 'dust-point' + (i % 5 === 1 ? ' dust-glint' : '');
+      spark.style.setProperty('--x',x+'%');
+      spark.style.setProperty('--y',y+'%');
+      spark.style.setProperty('--size',size+'px');
+      spark.style.setProperty('--time',duration+'s');
+      spark.style.setProperty('--delay',delay+'s');
+      spark.style.setProperty('--dx',(i%2===0 ? -1 : 1)*(6+(i%4)*4)+'px');
+      spark.style.setProperty('--dy',(-14-(i%3)*8)+'px');
+      field.append(spark);
+    });
+  }
+})();

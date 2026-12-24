@@ -192,3 +192,126 @@ body{font-family:var(--body);font-weight:400;overflow-x:clip}
   .js.motion .reveal-image{transform:none!important}
   .site-header{animation:none!important;transition:none!important}
 }
+
+/* Gold Edition — 60% deep petrol, 30% cool aqua, 10% champagne accents.
+   Keep the supplied portrait's pixels untouched. Gold stays off the face and body copy. */
+:root{
+ --petrol:#142e35;--petrol-deep:#10252c;--petrol-soft:#23474d;
+ --aqua-surface:#dbe9e5;--aqua-soft:#b7d3d0;--aqua-line:#aac4c0;
+ --gold-champagne:#d9bd81;--gold-light:#f2dfb6;--gold-shadow:#b89052;
+ --gold-ink:#795a2d;--gold-border:#b89a5d;
+ --ink:#15373c;--muted:#54716f;
+ --display:'Raleway',Arial,sans-serif;--body:'Inter',Arial,sans-serif;
+ --gold-type:linear-gradient(112deg,#bb9657 0%,#e0c58c 26%,#f2dfb5 49%,#d0b175 74%,#b99559 100%);
+}
+body{background:var(--petrol-deep);font-family:var(--body);font-variant-numeric:lining-nums;color:var(--ink)}
+.hero-name,.display{font-family:var(--display);font-weight:700;letter-spacing:-.049em;line-height:.96}
+.hero-name{font-size:clamp(94px,10.6vw,162px);letter-spacing:-.063em;line-height:.95}
+.hero-name .title-mask{padding:.06em .13em .16em 0;margin:-.06em -.13em -.16em 0}
+.hero-name .title-mask>span,.hero-name .title-mask:nth-child(2)>span{
+ color:var(--gold-champagne);
+ background:var(--gold-type);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero .hero-tour strong{font-family:var(--display);font-weight:700;color:var(--gold-light)}
+.hero-kicker,.hero-tour{color:#c3dad7}
+.hero-ambient{background:linear-gradient(90deg,#112a32ef,#23494cb5),url('assets/studio-background.png') center/cover no-repeat}
+.hero-art:after{background:linear-gradient(180deg,#0d252b29,transparent 23%,transparent 86%,#10292e20)}
+.hero-copy{z-index:3}
+.hero-next{background:#e0ede8ef;border:1px solid #d5bd85b8;color:#173c42}
+.next-date{font-family:var(--display);color:#795a2d;font-weight:700}
+.next-city{font-family:var(--body);font-weight:600}
+.wordmark{font-family:var(--display);font-weight:700;color:var(--gold-light)}
+.wordmark span{font-weight:700}
+.site-header{color:#e8f4f1}
+.site-header.scrolled{background:#153238f2;border-color:#96b9b84d;box-shadow:0 12px 38px #1232372c;color:#e0efed}
+.site-header.scrolled .nav-marker{background:#b4d2cc24;border:1px solid #b5d1c955}
+.site-header.scrolled .nav a.active{color:var(--gold-light)}
+.header-ticket{border-color:var(--gold-champagne);color:var(--gold-light);font-family:var(--display);font-weight:700}
+.header-ticket:hover,.site-header.scrolled .header-ticket:hover{background:#d9bd81;border-color:#d9bd81;color:#142e35}
+.page-progress{background:linear-gradient(90deg,#ba985a,#efd8a7);height:2px}
+.button-light{background:#d9bd81;color:#183138;border:1px solid #e4ce99;font-family:var(--display);font-weight:700}
+.button-light:hover{background:#e5c992;color:#142e35;border-color:#f0d7a3;box-shadow:0 8px 26px #0a24262f}
+.tour{background:var(--aqua-surface);color:#17363d}
+.tour .section-label{color:#345b5c;border-top-color:#92afab}
+.tour-side .display{color:var(--gold-ink);font-weight:700}
+.tour-intro,.tour-bottom{color:#56716f}
+.tour-item,.tour-table-head{border-color:#a9c1bd}
+.city-name{font-family:var(--body);font-weight:600;letter-spacing:-.037em}
+.day{font-family:var(--display);font-weight:700;color:#795a2d}
+.venue,.month-name{color:#52716f}
+.filter-indicator{background:#bed9d4}
+.month-tab{color:#496d6b;border-bottom-color:#b3cbc5}
+.month-tab.active,.month-tab:hover{color:#224d4d}
+.search{border-color:#9bbab4}
+.ticket-btn{font-family:var(--display);font-weight:700;background:transparent;border-color:#9e8050;color:#6b4f26}
+.ticket-btn:hover{color:#e9d8b1;background:#254b4d;border-color:#9b8356}
+.artist{background:var(--petrol);color:#e9f4f1}
+.artist-bg{background:linear-gradient(90deg,#122b34d4,#19383dd7),url('assets/studio-background.png') center/cover no-repeat}
+.artist-small{color:#a7cdcb}
+.artist .display,.media .display,.contact .display{
+ color:var(--gold-champagne);background:var(--gold-type);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+/* Heading clipping happens on the child so the metallic fill moves with the reveal. */
+.artist .display,.media .display,.contact .display{background:none;-webkit-text-fill-color:initial}
+.artist .display>span,.media .display>span,.contact .display>span{
+ color:var(--gold-champagne);background:var(--gold-type);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.artist .simple-link,.media .simple-link{color:var(--gold-light)}
+.artist-lead,.artist-copy p:not(.artist-lead){color:#d7e8e3!important}
+.artist-picture{border:1px solid #c9ad7238}
+.media{background:#203f45;color:#eaf3f0;isolation:isolate;position:relative;overflow:hidden}
+.media::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 92% 20%,#45717540,transparent 55%),linear-gradient(120deg,#162f36,#22464a)}
+.media .section-label{color:#b6d2cc}
+.media-visual,.mini-image{border:1px solid #b0c9c24f}
+.media-play{border-color:#e4cc9dbd;color:#f1ddba;background:#17383e75}
+.media-caption{border-bottom-color:#91aba655}
+.media-caption h3{color:#e5edeb;font-weight:600}
+.media-caption>span,.channels h3{color:#b1cec9}
+.channels a{color:#e4efed;border-color:#94b1ac66}
+.channels a:hover{color:#f2dbab}
+.contact{background:#132d35;color:#eaf4f1}
+.contact-ambient{background:linear-gradient(90deg,#122b31e6,#142f35b2),url('assets/studio-background.png') center/cover no-repeat}
+.contact-grid{border-top-color:#c0b27d45}
+.contact-value{color:#edd9ae;font-weight:500;letter-spacing:-.035em}
+.contact-value:hover{color:#f2e7cb}
+.contact-networks a{border-color:#d3b77b88;color:#ead6aa}
+.contact-networks a:hover{background:#ddc28a;color:#17373a}
+.footer .wordmark{color:#e7d0a1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#a17b36}
+
+/* Restrained dust: 1–3px slowly drifting points, a rare four-point light reflection.
+   The fields are limited to negative space; no animated layer crosses the portrait. */
+.gold-dust{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:.8}
+.hero-dust{width:50.5%;right:auto}
+.artist-dust,.contact-dust,.media-dust{z-index:0;opacity:.65}
+.artist-grid,.contact>.wrap,.media>.wrap{position:relative;z-index:1}
+.dust-point{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#dfc683;box-shadow:0 0 4px #f4d18450;opacity:.1;animation:gold-drift var(--time) var(--delay) infinite ease-in-out;will-change:transform,opacity}
+.dust-glint{background:#e9d7ab;box-shadow:0 0 8px #f4dfad5e}
+.dust-glint:before,.dust-glint:after{content:"";position:absolute;top:50%;left:50%;background:#e6d4a9;transform:translate(-50%,-50%);border-radius:50%;opacity:.4}
+.dust-glint:before{width:6px;height:1px}
+.dust-glint:after{width:1px;height:6px}
+@keyframes gold-drift{
+ 0%,100%{transform:translate3d(0,0,0) scale(.8);opacity:.12}
+ 28%{opacity:.55}
+ 53%{transform:translate3d(var(--dx),var(--dy),0) scale(1.05);opacity:.3}
+ 78%{opacity:.6}
+}
+@media(max-width:1150px){.hero-name{font-size:clamp(79px,10.15vw,134px)}}
+@media(min-width:851px) and (max-width:1000px){.hero-name{font-size:clamp(73px,9.5vw,103px)}}
+@media(max-width:850px){
+ .hero-name{font-size:clamp(73px,14.4vw,129px)}
+ .hero-dust{top:440px;width:100%;height:auto;bottom:0}
+ .gold-dust{opacity:.54}
+ .nav{background:#17383ef5;border-color:#abc1b34d;color:#ecf0e9}
+ .nav a{border-bottom-color:#a4b8ac40}
+ .menu-open:not(.scrolled){background:#17383ef5;color:#e2eee9}
+ .menu-open .wordmark{color:#e8cf99}
+ .site-header.scrolled .menu-button,.menu-open .menu-button{border-color:#d4be8b75}
+}
+@media(max-width:400px){.hero-name{font-size:clamp(61px,14.8vw,77px)}.hero-dust{top:400px}}
+@media(prefers-reduced-motion:reduce){.dust-point{animation:none!important;opacity:.25;will-change:auto}}
+.dust-glint:before{width:7px}.dust-glint:after{height:7px}
+.dust-glint{box-shadow:0 0 7px #f4dfad75}
+@supports not ((background-clip:text) or (-webkit-background-clip:text)){
+ .hero-name .title-mask>span,.artist .display>span,.media .display>span,.contact .display>span{background:none;-webkit-text-fill-color:currentColor;color:#e3c991}
+}
