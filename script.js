@@ -18,6 +18,7 @@ const tour=[
   const list = document.querySelector('#tour-list'), search = document.querySelector('#city-search');
   const tabs = [...document.querySelectorAll('.month-tab')], tabRail = document.querySelector('.month-tabs');
   let chosen = 'all';
+  let rowObserver = null;
   const dateNow = new Date();
   const today = new Date(dateNow.getFullYear(),dateNow.getMonth(),dateNow.getDate());
   const upcoming = tour.filter(([,day,month]) => new Date(2027,Number(month)-1,Number(day)) >= today);
@@ -44,18 +45,24 @@ const tour=[
   function render(animate=false){
     const q=search.value.trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
     const filtered=data.filter(x=>(chosen==='all'||x[2]===chosen)&&x[0].toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q));
+    if(rowObserver) list.querySelectorAll('.tour-item').forEach(item=>rowObserver.unobserve(item));
     list.replaceChildren();
     if(!filtered.length){const p=document.createElement('p');p.className='empty';p.textContent='Концерты не найдены. Попробуйте изменить поиск.';list.append(p);return;}
     filtered.forEach(([city,day,month,venue,url],i)=>{
       const item=document.createElement('article');
-      item.className='tour-item'+(animate&&motion?' appear':'');
-      item.style.setProperty('--row-delay',Math.min(i*32,160)+'ms');
+      item.className='tour-item';
+      item.dataset.direction=i%2===0?'left':'right';
+      item.style.setProperty('--row-delay',Math.min(i%3*35,70)+'ms');
       item.innerHTML='<div class="date-box"><span class="day"></span><span class="month-name"></span></div><div><span class="city-name"></span><span class="venue"></span></div><a class="ticket-btn" target="_blank" rel="noopener noreferrer">Билеты</a>';
       item.querySelector('.day').textContent=Number(day);
       item.querySelector('.month-name').innerHTML=months[month]+'<br>2027';
       item.querySelector('.city-name').textContent=city;item.querySelector('.venue').textContent=venue;
       const ticket=item.querySelector('a');ticket.href=url;ticket.setAttribute('aria-label','Билеты: '+city+', '+day+' '+months[month]);
       list.append(item);
+      if(rowObserver){
+        if(animate || !q) rowObserver.observe(item);
+        else item.classList.add('in');
+      }
     })
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>{
@@ -69,19 +76,29 @@ const tour=[
   addEventListener('resize',indicator,{passive:true});
   // The navigation drawer uses the same continuity as the month selector.
   const menu=document.querySelector('.menu-button'),nav=document.querySelector('#navigation');
-  function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Открыть меню')}
-  menu.addEventListener('click',()=>{if(nav.classList.contains('open'))closeMenu();else{nav.classList.add('open');menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Закрыть меню')}});
+  function closeMenu(){nav.classList.remove('open');document.querySelector('#header').classList.remove('menu-open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Открыть меню')}
+  menu.addEventListener('click',()=>{if(nav.classList.contains('open'))closeMenu();else{nav.classList.add('open');document.querySelector('#header').classList.add('menu-open');menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Закрыть меню')}});
   nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
   addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
   const header=document.querySelector('#header'),progress=document.querySelector('.page-progress');
   const hero=document.querySelector('.hero'),artist=document.querySelector('.artist-picture');
+  const navLinks=[...nav.querySelectorAll('a')], marker=nav.querySelector('.nav-marker');
+  let activeHash='';
+  function updateNav(hash, force=false){
+    if(!force && hash===activeHash)return;activeHash=hash;
+    let target=null;navLinks.forEach(link=>{const active=link.hash===hash;link.classList.toggle('active',active);if(active){target=link;link.setAttribute('aria-current','location')}else link.removeAttribute('aria-current')});
+    if(target){marker.style.setProperty('--marker-x',target.offsetLeft+'px');marker.style.setProperty('--marker-w',target.offsetWidth+'px');marker.classList.add('visible')}else marker.classList.remove('visible');
+  }
+  addEventListener('resize',()=>updateNav(activeHash,true),{passive:true});
+  document.fonts?.ready.then(()=>updateNav(activeHash,true));
   let pending=false;
   function paint(){
     pending=false;const y=scrollY, vh=innerHeight,max=document.documentElement.scrollHeight-vh;
     header.classList.toggle('scrolled',y>60);
+    header.style.setProperty('--header-inset', Math.min(1,y/180).toFixed(3));
     progress.style.transform='scaleX('+Math.min(1,Math.max(0,max>0?y/max:0))+')';
     const current=[...document.querySelectorAll('main>section[id]')].filter(s=>s.getBoundingClientRect().top<=header.offsetHeight+120).at(-1);
-    nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.hash==='#'+current?.id));
+    updateNav('#'+current?.id);
     if(!motion||innerWidth<851)return;
     const h=hero.getBoundingClientRect();
     if(h.bottom>0)hero.style.setProperty('--hero-pan',Math.min(60,Math.max(0,-h.top)*.11)+'px');
@@ -103,10 +120,10 @@ const tour=[
   }
   document.querySelectorAll('.reveal-heading,.reveal-image,.reveal').forEach((el,i)=>register(el,el.classList.contains('reveal')?Math.min((i%3)*55,110):0));
   document.documentElement.classList.add('motion');
-  // Stagger initial list once it enters view; filtering uses a fresh short transition.
-  const listObserver=new IntersectionObserver(entries=>{
-    if(entries.some(x=>x.isIntersecting)){list.querySelectorAll('.tour-item').forEach((el,i)=>{el.style.setProperty('--row-delay',Math.min(i*45,220)+'ms');el.classList.add('appear')});listObserver.disconnect()}
-  },{threshold:.03});
-  listObserver.observe(list);
-  addEventListener('focusin',e=>{const el=e.target.closest('.reveal,.reveal-image,.reveal-heading');if(el)el.classList.add('in')});
+  // Each line enters independently as it actually crosses the viewport.
+  rowObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in');rowObserver.unobserve(entry.target)}});
+  },{rootMargin:'0px 0px -24px 0px',threshold:.12});
+  list.querySelectorAll('.tour-item').forEach(item=>rowObserver.observe(item));
+  addEventListener('focusin',e=>{const el=e.target.closest('.reveal,.reveal-image,.reveal-heading,.tour-item');if(el){el.classList.add('in');if(el.classList.contains('tour-item'))rowObserver?.unobserve(el)}});
 })();
