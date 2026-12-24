@@ -11,9 +11,102 @@ const tour=[
 ['Архангельск','06','03','АГКЦ','https://afisha29.intickets.ru/seance/78736436'],
 ['Обнинск','20','03','Городской дворец культуры','https://iframeab-pre11381.intickets.ru/seance/73266108/']
 ];
-const monthNames={'01':'января','02':'февраля','03':'марта'},list=document.querySelector('#tour-list'),show=document.querySelector('#show-all'),city=document.querySelector('#city');
-let selected='all',expanded=false;
-function render(){const q=city.value.toLocaleLowerCase('ru').trim();const found=tour.filter(a=>(selected==='all'||a[2]===selected)&&a[0].toLocaleLowerCase('ru').includes(q));const limited=selected==='all'&&!q&&!expanded;const visible=limited?found.slice(0,5):found;list.innerHTML=visible.length?visible.map(([name,day,month,venue,url])=>`<article class="tour-row"><div class="date"><strong>${Number(day)}</strong><span>${monthNames[month]}<br>2027</span></div><div class="city">${name}</div><div class="venue">${venue}</div><a class="ticket" href="${url}" target="_blank" rel="noopener" aria-label="Купить билет: ${name}, ${day} ${monthNames[month]}">Билеты <span>+</span></a></article>`).join(''):'<p class="empty">Город не найден. Попробуйте изменить запрос.</p>';show.hidden=selected!=='all'||Boolean(q)||found.length<=5;show.style.display=show.hidden?'none':'';show.innerHTML=expanded?'Свернуть список <span>−</span>':'Показать все концерты <span>+</span>';show.setAttribute('aria-expanded',String(expanded))}
-document.querySelectorAll('.month').forEach(btn=>{btn.addEventListener('click',()=>{selected=btn.dataset.month;expanded=false;document.querySelectorAll('.month').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',String(b===btn))});render()});btn.setAttribute('aria-pressed',String(btn.dataset.month===selected))});
-city.addEventListener('input',render);show.addEventListener('click',()=>{expanded=!expanded;render();if(!expanded)document.querySelector('#tour').scrollIntoView({behavior:'smooth'})});render();
-const toggle=document.querySelector('.menu-toggle'),links=document.querySelector('.links');toggle.addEventListener('click',()=>{const open=links.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню')});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Открыть меню')}));
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = !reduced.matches && 'IntersectionObserver' in window;
+  const months = {'01':'января','02':'февраля','03':'марта'};
+  const list = document.querySelector('#tour-list'), search = document.querySelector('#city-search');
+  const tabs = [...document.querySelectorAll('.month-tab')], tabRail = document.querySelector('.month-tabs');
+  let chosen = 'all';
+  const dateNow = new Date();
+  const today = new Date(dateNow.getFullYear(),dateNow.getMonth(),dateNow.getDate());
+  const upcoming = tour.filter(([,day,month]) => new Date(2027,Number(month)-1,Number(day)) >= today);
+  const data = upcoming.length ? upcoming : tour;
+  if (upcoming[0]) {
+    const [city,day,month,,url] = upcoming[0];
+    const next = document.querySelector('#hero-next');
+    next.href=url;next.querySelector('.next-date').innerHTML=day+'.'+month+' <i>2027</i>';next.querySelector('.next-city').textContent=city;
+  } else {
+    const next = document.querySelector('#hero-next'); next.href='#tour';next.target='_self';next.querySelector('.next-label').textContent='Концертный тур';next.querySelector('.next-date').textContent='Афиша';next.querySelector('.next-city').textContent='Смотреть даты';
+  }
+  tabs.forEach(b => {
+    const count = data.filter(x=>b.dataset.month==='all'||x[2]===b.dataset.month).length;
+    b.querySelector('span').textContent=String(count).padStart(2,'0');
+  });
+  function indicator(){
+    const b=tabs.find(x=>x.dataset.month===chosen);
+    if(!b) return;
+    tabRail.style.setProperty('--indicator-x',b.offsetLeft+'px');
+    tabRail.style.setProperty('--indicator-y',b.offsetTop+'px');
+    tabRail.style.setProperty('--indicator-width',b.offsetWidth+'px');
+    tabRail.style.setProperty('--indicator-height',b.offsetHeight+'px');
+  }
+  function render(animate=false){
+    const q=search.value.trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
+    const filtered=data.filter(x=>(chosen==='all'||x[2]===chosen)&&x[0].toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q));
+    list.replaceChildren();
+    if(!filtered.length){const p=document.createElement('p');p.className='empty';p.textContent='Концерты не найдены. Попробуйте изменить поиск.';list.append(p);return;}
+    filtered.forEach(([city,day,month,venue,url],i)=>{
+      const item=document.createElement('article');
+      item.className='tour-item'+(animate&&motion?' appear':'');
+      item.style.setProperty('--row-delay',Math.min(i*32,160)+'ms');
+      item.innerHTML='<div class="date-box"><span class="day"></span><span class="month-name"></span></div><div><span class="city-name"></span><span class="venue"></span></div><a class="ticket-btn" target="_blank" rel="noopener noreferrer">Билеты</a>';
+      item.querySelector('.day').textContent=Number(day);
+      item.querySelector('.month-name').innerHTML=months[month]+'<br>2027';
+      item.querySelector('.city-name').textContent=city;item.querySelector('.venue').textContent=venue;
+      const ticket=item.querySelector('a');ticket.href=url;ticket.setAttribute('aria-label','Билеты: '+city+', '+day+' '+months[month]);
+      list.append(item);
+    })
+  }
+  tabs.forEach(tab=>tab.addEventListener('click',()=>{
+    chosen=tab.dataset.month;
+    tabs.forEach(b=>{b.classList.toggle('active',b===tab);b.setAttribute('aria-pressed',String(b===tab))});
+    indicator();render(true);
+  }));
+  search.addEventListener('input',()=>render(false));
+  render();indicator();
+  document.fonts?.ready.then(indicator);
+  addEventListener('resize',indicator,{passive:true});
+  // The navigation drawer uses the same continuity as the month selector.
+  const menu=document.querySelector('.menu-button'),nav=document.querySelector('#navigation');
+  function closeMenu(){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Открыть меню')}
+  menu.addEventListener('click',()=>{if(nav.classList.contains('open'))closeMenu();else{nav.classList.add('open');menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Закрыть меню')}});
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+  addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+  const header=document.querySelector('#header'),progress=document.querySelector('.page-progress');
+  const hero=document.querySelector('.hero'),artist=document.querySelector('.artist-picture');
+  let pending=false;
+  function paint(){
+    pending=false;const y=scrollY, vh=innerHeight,max=document.documentElement.scrollHeight-vh;
+    header.classList.toggle('scrolled',y>60);
+    progress.style.transform='scaleX('+Math.min(1,Math.max(0,max>0?y/max:0))+')';
+    const current=[...document.querySelectorAll('main>section[id]')].filter(s=>s.getBoundingClientRect().top<=header.offsetHeight+120).at(-1);
+    nav.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.hash==='#'+current?.id));
+    if(!motion||innerWidth<851)return;
+    const h=hero.getBoundingClientRect();
+    if(h.bottom>0)hero.style.setProperty('--hero-pan',Math.min(60,Math.max(0,-h.top)*.11)+'px');
+    const r=artist.getBoundingClientRect();
+    if(r.bottom>0&&r.top<vh)artist.style.setProperty('--image-pan',Math.max(-25,Math.min(25,(r.top+r.height/2-vh/2)/vh*37))+'px');
+  }
+  function queue(){if(!pending){pending=true;requestAnimationFrame(paint)}}
+  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});paint();
+  if(!motion)return;
+  // Reveal masks are observed through unclipped ancestors, then animate once.
+  const groups=new Map();
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){(groups.get(e.target)||[]).forEach(el=>el.classList.add('in'));io.unobserve(e.target);groups.delete(e.target)}})
+  },{rootMargin:'0px 0px -24px 0px',threshold:.04});
+  function register(el,delay){
+    el.style.setProperty('--delay',delay+'ms');
+    const proxy=el.classList.contains('reveal-image')?el.parentElement:el;
+    const members=groups.get(proxy)||[];members.push(el);groups.set(proxy,members);io.observe(proxy);
+  }
+  document.querySelectorAll('.reveal-heading,.reveal-image,.reveal').forEach((el,i)=>register(el,el.classList.contains('reveal')?Math.min((i%3)*55,110):0));
+  document.documentElement.classList.add('motion');
+  // Stagger initial list once it enters view; filtering uses a fresh short transition.
+  const listObserver=new IntersectionObserver(entries=>{
+    if(entries.some(x=>x.isIntersecting)){list.querySelectorAll('.tour-item').forEach((el,i)=>{el.style.setProperty('--row-delay',Math.min(i*45,220)+'ms');el.classList.add('appear')});listObserver.disconnect()}
+  },{threshold:.03});
+  listObserver.observe(list);
+  addEventListener('focusin',e=>{const el=e.target.closest('.reveal,.reveal-image,.reveal-heading');if(el)el.classList.add('in')});
+})();
